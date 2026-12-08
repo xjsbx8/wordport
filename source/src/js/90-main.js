@@ -1,5 +1,5 @@
 /* =====================================================================
- * 90-main.js  ·  启动、开源词库激活、主循环、标题镜头
+ * 90-main.js  ·  启动、主循环、标题镜头
  * ===================================================================== */
 function fatal(msg) { const f = document.getElementById('fatal'); f.textContent = msg; f.classList.remove('hidden'); }
 
@@ -18,8 +18,7 @@ function resize() {
 function frame(dt) {
   World.t += dt; _frames++;
   const title = Game.state === 'title';
-  Player.hand.visible = !title && !IS_TOUCH && !(typeof SpellMode !== 'undefined' && SpellMode.active);
-  Player.drone.visible = !title;
+  Player.hand.visible = !title && !IS_TOUCH; Player.drone.visible = !title;
   if (title) titleCam(World.t);
   else {
     Player.update(dt, World.t);
@@ -31,12 +30,14 @@ function frame(dt) {
   World.reviewAltar.update(dt, World.t);
   updateNpcs(dt, World.t);
   Particles.update(dt);
+  // 天空与太阳跟随
   const py = title ? 0 : Player.pos.y, sd = World.sky.material.uniforms.sunDir.value;
   updateSky(py, dt);
   World.sun.position.set(Player.pos.x + sd.x * 120, py + sd.y * 120, Player.pos.z + sd.z * 120);
   World.sun.target.position.set(Player.pos.x, py, Player.pos.z); World.sun.target.updateMatrixWorld();
   if (!title) { Game.update(dt); Game.updatePrompt(); }
   World.renderer.render(World.scene, World.camera);
+  // 性能自适应：持续低帧率时自动降画质
   if (!title && !TEST) {
     if (dt > .045) { _slow += dt; _fast = 0; } else { _fast += dt; if (_fast > 1) _slow = 0; }
     if (_slow > 4 && Store.d.settings.quality !== 'low') { Store.d.settings.quality = 'low'; applySettings(); HUD.toast('已自动切换到低画质以保证流畅'); _slow = 0; }
@@ -52,10 +53,6 @@ function loop(now) {
 function boot() {
   UI.init();
   if (IS_TOUCH) document.body.classList.add('touch');
-  Store.load();
-  Vocab.init();
-  Vocab.activate(Store.d.bookId || 'kaoyan');
-
   let r;
   try { r = new THREE.WebGLRenderer({ canvas: UI.el.gl, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { fatal('无法初始化 WebGL：请使用支持 WebGL 的现代浏览器（Chrome / Edge / Safari / Firefox）。'); return; }
@@ -68,19 +65,19 @@ function boot() {
   World.scene.add(World.camera);
   buildTextures();
   buildWorld();
-  World.rebuildCampaign();
   Player.init();
   UI.bind();
+  Store.load();
   applySettings();
   Game.applySave();
-  Game.setLevel(Game.firstUnsolvedIndex());
+  Game.setLevel(Math.min(Store.d.progress.level, 7));
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
   Game.state = 'title';
   UI.setScreen('title');
   window.__game = {
-    THREE, World, Game, Player, Input, Store, Vocab, MODES, Review, StormMode, SpellMode, SonarMode, HUD, UI, Audio, SRS, Tweens, Particles,
+    THREE, World, Game, Player, Input, Store, Review, Practice, BOOKS, BookQuest, QUEST_ACTIVE, QUEST_BOOK, QUEST_VOYAGE, WORDS, WORD_IDS, LEVELS, HUD, UI, Audio, SRS, Tweens, Particles,
     get frames() { return _frames; },
     manual(v) { _manual = !!v; },
     step(dt, n) { for (let i = 0; i < (n || 1); i++) frame(dt || 1 / 30); }

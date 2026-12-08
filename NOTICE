@@ -1,0 +1,12 @@
+单词海港 · WordPort
+Copyright (c) 2026 xjsbx8 (https://github.com/xjsbx8)
+
+Required Notice: 本项目原创代码与素材的使用受 PolyForm Noncommercial
+License 1.0.0 约束，全文见 LICENSE 或
+<https://polyformproject.org/licenses/noncommercial/1.0.0>。
+禁止任何商业用途；商业授权请联系作者。
+
+第三方组件与数据仍遵循其原许可证：
+- three.js — MIT License（source/licenses/three-MIT.txt）
+- Fredoka — SIL Open Font License 1.1（source/licenses/fredoka-OFL.txt）
+- 词库数据 — 各开源词库作者所有（source/licenses/english-vocabulary-BSD-3-Clause.txt）

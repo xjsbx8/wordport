@@ -1,4 +1,13 @@
+# 系统
 .DS_Store
 Thumbs.db
+
+# Python
 __pycache__/
 *.pyc
+
+# 构建产物（构建脚本输出到 source/wordport.html，发布用的是根目录同名文件）
+source/wordport.html
+
+# 工具链依赖
+node_modules/

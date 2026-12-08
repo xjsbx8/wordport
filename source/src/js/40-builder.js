@@ -13,7 +13,8 @@ const FACES = [
   { c: [4, 5, 6, 7], n: [0, 0, 1],  U: [1, 0, 0],  V: [0, 1, 0],  hu: 'w', hv: 'h' },
   { c: [1, 0, 3, 2], n: [0, 0, -1], U: [-1, 0, 0], V: [0, 1, 0],  hu: 'w', hv: 'h' }
 ];
-const LC = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+const LC = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, -1, 1]];
+LC[7] = [-1, 1, 1];
 
 class Geo {
   constructor(rnd) { this.p = []; this.n = []; this.u = []; this.c = []; this.rnd = rnd || Math.random; }
@@ -22,7 +23,6 @@ class Geo {
     this._v(a, nx, ny, nz, u0, v0, r, g, bl); this._v(b, nx, ny, nz, u1, v0, r, g, bl); this._v(c, nx, ny, nz, u1, v1, r, g, bl);
     this._v(a, nx, ny, nz, u0, v0, r, g, bl); this._v(c, nx, ny, nz, u1, v1, r, g, bl); this._v(d, nx, ny, nz, u0, v1, r, g, bl);
   }
-  /* 中心 (x,y,z)，尺寸 (w,h,d)；o: {t 贴图, c 颜色, ct 顶面颜色, cb 底面颜色, r 偏航, p 俯仰, rl 翻滚, u UV 缩放, j 亮度抖动, nb 不画底面} */
   box(x, y, z, w, h, d, o) {
     o = o || {};
     const us = o.u || UVS[o.t || 'plain'] || 1;
@@ -49,7 +49,6 @@ class Geo {
     }
     return this;
   }
-  /* 双面三角形 */
   tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, o) {
     o = o || {};
     const us = o.u || UVS[o.t || 'plain'] || 1;
@@ -66,7 +65,6 @@ class Geo {
     });
     return this;
   }
-  /* 低多边形山丘 / 圆顶：底面中心 (x,y,z)，半径 rx/rz，高 h */
   dome(x, y, z, rx, rz, h, col, o) {
     o = o || {};
     const seg = o.seg || 10, rings = o.rings || 4, us = o.u || UVS[o.t || 'grass'] || .5, rnd = this.rnd;
@@ -98,7 +96,6 @@ class Geo {
     }
     return this;
   }
-  /* 棱柱 / 圆台：底面中心 (x,y,z)，底半径 r0，顶半径 r1，高 h */
   cyl(x, y, z, r0, r1, h, col, o) {
     o = o || {};
     const seg = o.seg || 10, us = o.u || UVS[o.t || 'plain'] || 1;
@@ -146,13 +143,11 @@ class Model {
     if (o.col) this.cols.push(makeCol(x, y, z, w, h, d, o.r || 0));
     return this;
   }
-  /* 以最小/最大坐标描述的盒子 */
   bx(x0, x1, y0, y1, z0, z1, o) { return this.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0), o); }
   tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, o) { this._g((o && o.t) || 'plain').tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, o); return this; }
   dome(x, y, z, rx, rz, h, col, o) { this._g((o && o.t) || 'grass').dome(x, y, z, rx, rz, h, col, o); return this; }
   cyl(x, y, z, r0, r1, h, col, o) { this._g((o && o.t) || 'plain').cyl(x, y, z, r0, r1, h, col, o); return this; }
   col(x, y, z, w, h, d, yaw, extra) { const c = makeCol(x, y, z, w, h, d, yaw, extra); this.cols.push(c); return c; }
-  /* 占位碰撞（不可见） */
   wall(x0, x1, y0, y1, z0, z1) { return this.col((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0), 0); }
   finish(o) {
     o = o || {};
@@ -183,34 +178,38 @@ function textPlane(w, h, draw, o) {
   m.userData.canvas = ct;
   return m;
 }
-/* 简单标牌：深色底 + 文字 */
+function drawSignLines(g, W, H, lines, o) {
+  o = o || {};
+  g.clearRect(0, 0, W, H);
+  if (o.bg !== null) {
+    g.fillStyle = o.bg || 'rgba(16,24,38,.92)'; roundRect(g, 4, 4, W - 8, H - 8, o.radius == null ? H * .18 : o.radius); g.fill();
+    g.lineWidth = Math.max(3, H * .05); g.strokeStyle = o.border || '#7fe6ff'; g.stroke();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = lines.length;
+  lines.forEach((ln, i) => {
+    const txt = typeof ln === 'string' ? ln : ln.t;
+    const size = fitText(g, txt, W * .88, (typeof ln === 'object' && ln.s) || (H / n) * .62, (typeof ln === 'object' && ln.w) || 700);
+    g.fillStyle = (typeof ln === 'object' && ln.c) || o.color || '#ffffff';
+    g.fillText(txt, W / 2, H * (i + .5) / n + size * .04);
+  });
+}
 function signPlane(lines, w, h, o) {
   o = o || {};
-  return textPlane(w, h, (g, W, H) => {
-    g.clearRect(0, 0, W, H);
-    if (o.bg !== null) {
-      g.fillStyle = o.bg || 'rgba(16,24,38,.92)'; roundRect(g, 4, 4, W - 8, H - 8, o.radius == null ? H * .18 : o.radius); g.fill();
-      g.lineWidth = Math.max(3, H * .05); g.strokeStyle = o.border || '#7fe6ff'; g.stroke();
-    }
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    const n = lines.length;
-    lines.forEach((ln, i) => {
-      const txt = typeof ln === 'string' ? ln : ln.t;
-      const size = fitText(g, txt, W * .88, (typeof ln === 'object' && ln.s) || (H / n) * .62, (typeof ln === 'object' && ln.w) || 700);
-      g.fillStyle = (typeof ln === 'object' && ln.c) || o.color || '#ffffff';
-      g.fillText(txt, W / 2, H * (i + .5) / n + size * .04);
-    });
-  }, { res: o.res || 110, transparent: o.transparent, side: o.side });
+  const m = textPlane(w, h, (g, W, H) => drawSignLines(g, W, H, lines, o), { res: o.res || 110, transparent: o.transparent, side: o.side });
+  m.userData.setLines = newLines => m.userData.redraw((g, W, H) => drawSignLines(g, W, H, newLines, o));
+  return m;
 }
 
-/* ---------- 词素方块 ---------- */
+/* ---------- 词素 / 单词 / 释义方块（支持多字中文自动双行高清晰排版） ---------- */
 function drawBlockFace(g, S, text, color, sub, style) {
+  text = String(text == null ? '' : text);
   g.clearRect(0, 0, S, S);
   if (style === 'root') {
     const gr = g.createLinearGradient(0, 0, S, S); gr.addColorStop(0, '#ffd24a'); gr.addColorStop(1, '#e9a516');
     g.fillStyle = gr; g.fillRect(0, 0, S, S);
     g.lineWidth = S * .07; g.strokeStyle = '#8a5d00'; roundRect(g, S * .05, S * .05, S * .9, S * .9, S * .09); g.stroke();
-    const size = fitText(g, text, S * .74, S * .46, 700);
+    fitText(g, text, S * .78, S * .44, 700);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = S * .05; g.strokeStyle = '#fff3c0'; g.strokeText(text, S / 2, S / 2 + S * .02);
     g.fillStyle = '#4a2f00'; g.fillText(text, S / 2, S / 2 + S * .02);
@@ -223,17 +222,41 @@ function drawBlockFace(g, S, text, color, sub, style) {
   g.lineWidth = S * .065; g.strokeStyle = color; roundRect(g, S * .07, S * .07, S * .86, S * .86, S * .1); g.stroke();
   g.restore();
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const maxW = S * .74, maxH = sub ? S * .5 : S * .62;
-  let size = fitText(g, text, maxW, Math.min(S * .56, maxH), 700);
-  const yMid = sub ? S * .45 : S * .52;
-  g.save(); g.shadowColor = color; g.shadowBlur = S * .07; g.fillStyle = color; g.fillText(text, S / 2, yMid); g.restore();
-  if (sub) { g.font = '600 ' + Math.round(S * .115) + 'px ' + FONT; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText(sub, S / 2, S * .84); }
+  const maxW = S * .76, maxH = sub ? S * .5 : S * .62;
+  const yMid = sub ? S * .44 : S * .51;
+
+  // 若含中文分号或超过 4 个汉字，拆分为上下两行以获得更大字号
+  const isCjk = /[\u4e00-\u9fa5]/.test(text);
+  let lines = [text];
+  if (isCjk && (text.indexOf('；') > 0 || text.indexOf('·') > 0)) {
+    const sp = text.split(/[；·]/).filter(Boolean);
+    if (sp.length >= 2) lines = [sp[0], sp[1]];
+  } else if (isCjk && text.length >= 5) {
+    const mid = Math.ceil(text.length / 2);
+    lines = [text.slice(0, mid), text.slice(mid)];
+  }
+
+  g.save();
+  g.shadowColor = color; g.shadowBlur = S * .07; g.fillStyle = color;
+  if (lines.length === 2) {
+    const sz1 = fitText(g, lines[0], maxW, S * .24, 700);
+    const sz2 = fitText(g, lines[1], maxW, S * .24, 700);
+    const sz = Math.min(sz1, sz2);
+    g.font = '700 ' + sz + 'px ' + FONT;
+    g.fillText(lines[0], S / 2, yMid - sz * .62);
+    g.fillText(lines[1], S / 2, yMid + sz * .62);
+  } else {
+    fitText(g, text, maxW, Math.min(S * .54, maxH), 700);
+    g.fillText(text, S / 2, yMid);
+  }
+  g.restore();
+  if (sub) { g.font = '600 ' + Math.round(S * .115) + 'px ' + FONT; g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText(sub, S / 2, S * .84); }
 }
 function makeBlock(text, kind, o) {
   o = o || {};
   const S = 256, ct = canvasTex(S, S);
   const color = o.color || COL[kind] || COL.word;
-  drawBlockFace(ct.g, S, text, color, kind === 'root' ? '' : (o.sub != null ? o.sub : KIND_CN[kind]), kind === 'root' ? 'root' : 'box');
+  drawBlockFace(ct.g, S, text, color, kind === 'root' ? '' : (o.sub != null ? o.sub : (KIND_CN[kind] || '')), (o.style || (kind === 'root' ? 'root' : 'box')));
   ct.t.magFilter = THREE.LinearFilter; ct.t.minFilter = THREE.LinearMipmapLinearFilter; ct.t.generateMipmaps = true;
   const mat = new THREE.MeshLambertMaterial({ map: ct.t, emissive: 0xffffff, emissiveMap: ct.t, emissiveIntensity: .62 });
   const size = o.size || 1.15;
@@ -261,13 +284,11 @@ function drawHolo(g, W, H, s) {
   roundRect(g, pad, pad, W - pad * 2, H - pad * 2, R); g.stroke();
   g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.28)';
   roundRect(g, pad + 12, pad + 12, W - pad * 2 - 24, H - pad * 2 - 24, R - 10); g.stroke();
-  // 扫描线
   g.fillStyle = 'rgba(127,230,255,.045)';
   for (let y = pad + 14; y < H - pad - 14; y += 8) g.fillRect(pad + 14, y, W - pad * 2 - 28, 2);
 
   const cx = W / 2;
   g.textAlign = 'left'; g.textBaseline = 'middle';
-  // 标题栏
   if (s.head) {
     g.font = '600 ' + Math.round(H * .074) + 'px ' + FONT;
     g.fillStyle = s.theme === 'hint' ? '#ffe08a' : '#bfeaff';
@@ -281,13 +302,12 @@ function drawHolo(g, W, H, s) {
   }
   g.textAlign = 'center';
   let y = H * .31;
-  // 大字（可分色）
   if (s.title) {
-    const parts = Array.isArray(s.title) ? s.title : [{ t: s.title, c: '#ffffff' }];
-    const size = Math.round(H * (s.titleSize || .125));
+    const parts = Array.isArray(s.title) ? s.title : [{ t: String(s.title), c: '#ffffff' }];
+    const size = Math.round(H * (s.titleSize || .122));
     g.font = '700 ' + size + 'px ' + FONT;
     let tw = 0; parts.forEach(p => { tw += g.measureText(p.t).width; });
-    let sc = 1; if (tw > W * .86) sc = (W * .86) / tw;
+    let sc = 1; if (tw > W * .86) sc = Math.max(.46, (W * .86) / tw);
     g.font = '700 ' + Math.round(size * sc) + 'px ' + FONT;
     tw = 0; parts.forEach(p => { tw += g.measureText(p.t).width; });
     let x = cx - tw / 2;
@@ -296,30 +316,30 @@ function drawHolo(g, W, H, s) {
     y += H * .135;
   }
   if (s.sub) {
-    const size = Math.round(H * .068);
+    const size = Math.round(H * .066);
     g.font = '600 ' + size + 'px ' + FONT;
     g.fillStyle = '#d6f1ff';
-    const lines = wrapText(g, s.sub, W * .84);
-    lines.forEach((ln, i) => g.fillText(ln, cx, y + i * size * 1.35));
-    y += lines.length * size * 1.35 + H * .02;
+    const lines = wrapText(g, String(s.sub), W * .84).slice(0, 3);
+    lines.forEach((ln, i) => g.fillText(ln, cx, y + i * size * 1.32));
+    y += lines.length * size * 1.32 + H * .02;
   }
   if (s.lines) {
-    const size = Math.round(H * .07);
+    const size = Math.round(H * .066);
     g.font = '600 ' + size + 'px ' + FONT;
+    let rowIdx = 0;
     s.lines.forEach((ln, i) => {
       g.fillStyle = i === 0 ? '#ffe08a' : '#e9f8ff';
-      const ls = wrapText(g, ln, W * .84);
-      ls.forEach((l2, k) => g.fillText(l2, cx, y + i * size * 1.5 + k * size * 1.3));
+      const ls = wrapText(g, String(ln), W * .84).slice(0, 2);
+      ls.forEach(l2 => { g.fillText(l2, cx, y + rowIdx * size * 1.35); rowIdx++; });
     });
-    y += s.lines.length * size * 1.5 + H * .02;
+    y += rowIdx * size * 1.35 + H * .02;
   }
-  // 选项按钮
   s.rects = [];
   if (s.chips && s.chips.length) {
-    const n = s.chips.length, ch = H * .125, cw = Math.min(W * .26, (W * .86 - (n - 1) * 26) / n);
-    const total = n * cw + (n - 1) * 26, x0 = cx - total / 2, cy = Math.min(H * .76, Math.max(y + ch * .7, H * .62));
+    const n = s.chips.length, ch = H * .12, cw = Math.min(W * .26, (W * .86 - (n - 1) * 22) / n);
+    const total = n * cw + (n - 1) * 22, x0 = cx - total / 2, cy = Math.min(H * .79, Math.max(y + ch * .65, H * .64));
     s.chips.forEach((c, i) => {
-      const x = x0 + i * (cw + 26);
+      const x = x0 + i * (cw + 22);
       s.rects.push({ x, y: cy - ch / 2, w: cw, h: ch });
       const gr = g.createLinearGradient(0, cy - ch / 2, 0, cy + ch / 2);
       if (c.done) { gr.addColorStop(0, '#3fd27a'); gr.addColorStop(1, '#1f9a52'); }
@@ -329,13 +349,13 @@ function drawHolo(g, W, H, s) {
       g.fillStyle = gr; roundRect(g, x, cy - ch / 2, cw, ch, ch * .32); g.fill();
       g.lineWidth = c.hot ? 7 : 5; g.strokeStyle = c.hot ? '#ffffff' : 'rgba(255,255,255,.85)'; g.stroke();
       g.fillStyle = '#fff'; g.textAlign = 'center';
-      const size = fitText(g, c.t, cw * .82, ch * .5, 700);
+      const size = fitText(g, c.t, cw * .82, ch * .48, 700);
       g.fillText(c.t, x + cw / 2, cy + size * .04);
     });
   }
   if (s.foot) {
-    g.font = '600 ' + Math.round(H * .056) + 'px ' + FONT; g.fillStyle = '#9fd8ff'; g.textAlign = 'center';
-    g.fillText(s.foot, cx, H * .9);
+    g.font = '600 ' + Math.round(H * .055) + 'px ' + FONT; g.fillStyle = '#9fd8ff'; g.textAlign = 'center';
+    g.fillText(s.foot, cx, H * .91);
   }
 }
 function makeHolo(w, h) {

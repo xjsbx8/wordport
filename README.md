@@ -1,65 +1,46 @@
-# 词根海港 · WordPort
+# 单词海港 · WordPort
 
-Minecraft 风格低多边形第一人称 3D 背单词游戏。
+Minecraft 风格低多边形第一人称 3D 英语背单词游戏 · 多维玩法 × GitHub 开源词库版
 
-🎮 **在线试玩**：<https://xjsbx8.github.io/wordport/>
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
 
-![词根海港 · WordPort 标题界面](docs/screenshots/01-title.jpg)
+🎮 **在线试玩**：<https://xjsbx8.github.io/wordport/> ｜ 也可以直接双击 `wordport.html`，无需安装、无需联网（内置 1,208 个高频词）。
 
-| 自由练习：选词库 / 选玩法 | 游戏内答题 |
+![单词海港 · WordPort 标题界面](docs/screenshots/01-title.jpg)
+
+---
+
+## 五大 3D 玩法
+
+| 玩法 | 说明 |
 | --- | --- |
-| ![自由练习](docs/screenshots/02-practice.jpg) | ![游戏内答题](docs/screenshots/03-gameplay.jpg) |
+| ⚓ 海港闯关 | 8 座 3D 港口机关：水闸、吊桥、彩虹桥、缩小巨箱、悬索桥、间歇泉、云端海关、传送门。随所选词库动态生成词素拼装、语境例句挖空与辨词识义谜题，通关后可一键进入下一组 8 词 |
+| ⚡ 极速风暴 | 60 秒街机限时挑战。击打方块或按数字键 `1`–`4` 连击夺分，每 3 连击奖励 +3 秒 |
+| ⌨️ 拼写铸造 | 听发音、看释义与例句线索，敲击键盘字母把 3D 黄金方块逐一铸造成词，强化肌肉记忆 |
+| 🎧 声呐听辨 | 隐藏词形纯听朗读（`R` 重播 / `G` 0.6× 慢速），在中文释义与高迷惑近形词方块中精准猎词 |
+| 🌊 潮汐复习 | 艾宾浩斯 SRS 间隔重复 + 自动错题本攻坚，五大题型混合滚动巩固 |
+
+![海港闯关关卡画面](docs/screenshots/03-level.jpg)
 
 ---
 
-## 直接玩
+## 词库
 
-双击 `wordport.html`，用最新版 Chrome / Edge / Firefox 打开。
+内置 1,208 个离线高频词，联网时可一键从 GitHub（jsDelivr CDN）拉取核心词与全量词条。
 
-单文件自包含：3D 引擎、字体、音效与五套词库全部内联；不需要联网，不需要安装。
+| 词库 | 内置 | 核心（乱序） | 全量 |
+| --- | ---: | ---: | ---: |
+| 初中英语 | 240 | 1,420 | 3,223 |
+| 高中英语 | 240 | 3,668 | 6,008 |
+| 大学英语四级 CET-4 | 240 | 4,901 | 7,508 |
+| 大学英语六级 CET-6 | 240 | 1,228 | 5,651 |
+| 考研英语 | 240 | 1,341 | 9,602 |
+| port 词根专项 | 8 | — | — |
 
----
+- 支持按章节 / 顺序组切换，或随机抽词
+- 本地自定义词库导入，兼容 KyleBing/english-vocabulary（JSON / JSONL / TSV / TXT）、RealKai42/qwerty-learner（JSON）、mahavivo/english-wordlists（TXT）
 
-## 两条主线
-
-### 1. 词根剧情（原来版）
-
-`port` 家族 8 个单词、8 关、8 种港口机关：
-
-`import` / `export` / `transport` / `portable` / `support` / `report` / `passport` / `opportunity`
-
-另有终章总览岛与潮汐复习。
-
-### 2. 自由练习（新增）
-
-标题界面点「自由练习 · 选词库 / 选玩法」，分别选择词库与玩法。
-
-| 词库 | 可练习词条数 |
-| --- | ---: |
-| 初中英语 | 1,929 |
-| 高中英语 | 3,638 |
-| 大学英语四级 | 4,479 |
-| 大学英语六级 | 3,974 |
-| 考研英语 | 5,038 |
-| **合计** | **19,058** |
-
-词数为本游戏清洗、去重并剔除短语/大写词后的实际可练习词条数。
-
----
-
-## 五种练习航次
-
-- **混合航次**：四种题型轮换
-- **看词选义**：读英文，击打正确中文释义方块
-- **看义选词**：读中文，击打正确英文单词方块
-- **听音辨词**：听浏览器英文朗读，击打听到的单词
-- **字母拼写**：按顺序击打字母方块，也可直接敲键盘字母
-
-每组可选 5 / 10 / 20 词；支持答错后排错重试、`H` 提示、练习结算、错词重练。
-
-练习选择与统计保存在本机 `localStorage`；换浏览器或清除网站数据会丢失。
-
-听音使用浏览器自带语音合成，声音效果取决于系统安装的英文语音。
+![词库中心](docs/screenshots/02-vocab-center.jpg)
 
 ---
 
@@ -68,57 +49,54 @@ Minecraft 风格低多边形第一人称 3D 背单词游戏。
 | 按键 | 功能 |
 | --- | --- |
 | `W` `A` `S` `D` | 移动 |
-| 鼠标 | 视角 |
-| 左键 / `E` / `F` / `Enter` | 击打 |
-| `1`–`4` | 快速选择 |
-| `空格` | 跳跃 |
-| `Shift` | 冲刺 |
-| `H` | 提示 |
-| `R` | 重播朗读 |
-| `Tab` | 图鉴 |
-| `Esc` | 暂停 |
-| `M` | 静音 |
+| 鼠标 | 转动视角（未锁定鼠标时可直接点击画面中的 3D 方块，或按住左键拖动转向） |
+| 鼠标左键 / `1`–`4` / `E` | 击打选项方块 |
+| `空格` / `Shift` | 跳跃 / 冲刺 |
+| `V` | 快速切换玩法模式或开源词库 |
+| `H` / `R` / `G` | 提示 / 重播朗读 / 0.6× 慢速 |
+| `B` / `Tab` / `M` / `Esc` | 词库图鉴与错题本 / 图鉴 / 静音 / 暂停 |
 
-触屏设备提供虚拟摇杆、视角拖动、击打和跳跃按钮。
+手机、平板内置虚拟摇杆与触屏快捷选项栏。
 
 ---
 
-## 源码
+## 源码与构建
 
 ```
 .
-├── wordport.html              # 构建产物：单文件游戏
-├── index.html                 # GitHub Pages 入口（跳转到 wordport.html）
-├── docs/screenshots/          # README 截图
+├── wordport.html                     # 构建产物：单文件成品游戏
+├── index.html                        # GitHub Pages 入口（跳转到 wordport.html）
+├── docs/screenshots/                 # README 截图
 ├── source/
-│   ├── build.py               # 在 source 目录运行 python3 build.py，生成 wordport.html
+│   ├── build.py                      # python3 build.py → source/wordport.html
 │   ├── src/
-│   │   ├── template.html      # 页面结构
-│   │   ├── style.css          # 样式
+│   │   ├── template.html             # 页面结构骨架
+│   │   ├── style.css                 # 响应式界面样式
 │   │   └── js/
-│   │       ├── 00-core.js     # 核心
-│   │       ├── 10-data.js     # 词根剧情数据
-│   │       ├── 12-books.js    # 五套词库的精简内联数据及完整 BSD 许可证
-│   │       ├── 20-audio.js    # 音效与语音
-│   │       ├── 30-textures.js # 程序化贴图
-│   │       ├── 40-builder.js  # 场景构建
+│   │       ├── 00-core.js            # 核心
+│   │       ├── 10-data.js            # 词根与关卡数据
+│   │       ├── 11-vocab.js           # 开源离线词包（1,208 词）
+│   │       ├── 12-vocab-engine.js    # 词库引擎：云端拉取 / 导入 / 分组
+│   │       ├── 20-audio.js           # 语音合成与音效
+│   │       ├── 30-textures.js        # 程序化贴图
+│   │       ├── 40-builder.js         # 场景构建
 │   │       ├── 50-world-base.js
 │   │       ├── 51-world-levels.js
 │   │       ├── 52-world-levels2.js
-│   │       ├── 60-player.js   # 玩家控制
-│   │       ├── 70-game.js     # 主线流程
-│   │       ├── 75-review.js   # 潮汐复习
-│   │       ├── 76-practice.js # 自由练习与五种航次
-│   │       ├── 80-ui.js       # UI
-│   │       └── 90-main.js     # 入口
+│   │       ├── 60-player.js          # 玩家控制
+│   │       ├── 70-game.js            # 主流程
+│   │       ├── 75-review.js          # 潮汐复习 / SRS
+│   │       ├── 76-modes.js           # 极速风暴、拼写铸造、声呐听辨
+│   │       ├── 80-ui.js              # UI
+│   │       └── 90-main.js            # 入口
 │   ├── tools/
-│   │   ├── lib/               # three.js r160 与 Fredoka 字体
-│   │   └── test/test_practice.py  # Playwright 自动化回归测试
-│   └── licenses/              # 第三方许可证全文
-└── README.md
+│   │   ├── lib/                      # three.js r160（module 版）与 Fredoka 字体
+│   │   └── *.js                      # puppeteer 调试与冒烟脚本
+│   └── licenses/                     # 第三方许可证全文
+└── LICENSE
 ```
 
-重新构建：
+重新构建（构建脚本输出 `source/wordport.html`，发布时复制到仓库根目录）：
 
 ```bash
 cd source
@@ -127,10 +105,16 @@ python3 build.py
 
 ---
 
-## 第三方数据与许可
+## 许可
 
-- **词库**：[KyleBing/english-vocabulary](https://github.com/KyleBing/english-vocabulary) — BSD 3-Clause，Copyright (c) 2022-2026 KyleBing。
-  完整许可证见 `source/licenses/english-vocabulary-BSD-3-Clause.txt`，亦已内嵌进游戏。
-  本游戏仅保留小写英文单词、音标、释义和首个短语，未改动原仓库。
-- **three.js** — MIT License，见 `source/licenses/three-MIT.txt`。
-- **Fredoka** — SIL Open Font License，见 `source/licenses/fredoka-OFL.txt`。
+本项目原创代码与素材采用 **PolyForm Noncommercial License 1.0.0**（见 [LICENSE](LICENSE)）：
+
+- ✅ 允许：个人学习、研究、实验、私人娱乐、爱好项目，以及慈善机构、教育机构、公共研究机构、政府机构等非商业场景的使用、修改与分发
+- ❌ 禁止：任何商业用途，包括但不限于售卖、付费产品或服务、企业内部商业部署、以本项目为基础的商业发行
+- 商业授权请另行联系作者
+
+第三方组件不适用上述条款，各自保留原许可证：
+
+- **three.js** — MIT License，见 `source/licenses/three-MIT.txt`
+- **Fredoka** 字体 — SIL Open Font License 1.1，见 `source/licenses/fredoka-OFL.txt`
+- **词库数据** — 版权归各开源词库作者所有，联网时按需从 GitHub 拉取，详见 `source/licenses/english-vocabulary-BSD-3-Clause.txt` 与游戏内「词库中心」标注

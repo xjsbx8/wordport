@@ -24,7 +24,7 @@ const Ease = {
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- 随机 ---------- */
 function makeRng(seed) {
@@ -74,15 +74,20 @@ const Bus = (() => {
 
 /* ---------- 存档 ---------- */
 const Store = (() => {
-  const KEY = 'wordport.save.v1';
+  const KEY = 'wordport.save.v2';
+  const LEGACY_KEY = 'wordport.save.v1';
   function defaults() {
     return {
-      v: 1,
+      v: 2,
+      bookId: 'kaoyan',
+      mode: 'expedition',
       settings: { sens: 1, invertY: false, fov: 72, master: .8, bgm: .45, sfx: .85, voice: true, sub: true, motion: true, cb: false, quality: 'high', skin: 'white' },
       progress: { tutorial: false, level: 0, solved: {}, pearls: {}, visited: {}, finale: false, playTime: 0, reviewDone: 0 },
+      books: {},
+      mistakes: {},
+      customBook: { name: '自定义导入词库', words: [] },
       srs: {},
-      stats: { hits: 0, wrongs: 0, hints: 0, reviews: 0, reviewRight: 0 },
-      practice: { book: 'junior', mode: 'mix', count: 10, sessions: 0, answered: 0, correct: 0 },
+      stats: { hits: 0, wrongs: 0, hints: 0, reviews: 0, reviewRight: 0, stormBest: 0, spellDone: 0, sonarDone: 0 },
       ach: {},
       combo: 0,
       bestCombo: 0
@@ -97,16 +102,38 @@ const Store = (() => {
     }
     return base;
   }
+  function bookState(id) {
+    const bid = id || data.bookId || 'kaoyan';
+    if (!data.books[bid]) {
+      data.books[bid] = { chapter: 0, order: 'seq', seed: 1, level: 0, solved: {}, finale: false, finaleShown: false, highStorm: 0, bestSpell: 0, bestSonar: 0 };
+    }
+    return data.books[bid];
+  }
   function load() {
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) { const d = JSON.parse(raw); if (d && d.v === 1) merge(data, d); }
+      const raw = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && (d.v === 2 || d.v === 1)) {
+          merge(data, d);
+          data.v = 2;
+          if (d.v === 1 && d.progress && Object.keys(d.progress.solved || {}).length && !data.books.port) {
+            data.books.port = { chapter: 0, order: 'seq', seed: 1, level: d.progress.level || 0, solved: Object.assign({}, d.progress.solved), finale: !!d.progress.finale, finaleShown: !!d.progress.finaleShown, highStorm: 0, bestSpell: 0, bestSonar: 0 };
+          }
+        }
+      }
     } catch (e) { /* 存档损坏或被禁用：使用默认值 */ }
+    bookState(data.bookId);
     return data;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* 忽略 */ } }
-  function reset() { data = defaults(); save(); return data; }
-  return { get d() { return data; }, load, save, reset, defaults };
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* 忽略配额或沙箱限制 */ } }
+  function reset() {
+    data = defaults();
+    try { localStorage.removeItem(LEGACY_KEY); } catch (e) { /* 忽略 */ }
+    save();
+    return data;
+  }
+  return { get d() { return data; }, bookState, load, save, reset, defaults };
 })();
 
 /* ---------- 运行环境 ---------- */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>词根海港 · port 搬运·港口</title>
+<title>单词海港 · WordPort</title>
 <style>
 /*__CSS__*/
 </style>
@@ -20,15 +20,55 @@
       <span class="wt-div"></span>
       <span id="wtGloss" class="wt-gloss"></span>
     </div>
-    <div id="wtSub" class="wt-sub"></div>
+    <div class="wt-sub-row">
+      <div id="wtSub" class="wt-sub"></div>
+      <button id="btnQuickVocab" class="hud-pill" title="切换词库或玩法 (V)">📚 <span id="hudBookLabel">词库</span></button>
+    </div>
   </div>
 
   <div id="objective"><span id="objArrow">➤</span><span id="objText"></span><span id="objDist"></span></div>
 
   <div id="topRight">
     <div class="stat" id="statCombo" title="顺风连击"><i class="ic ic-wind"></i><span id="comboNum">×0</span></div>
-    <div class="stat" id="statStar" title="星星"><i class="ic ic-star"></i><span id="starNum">0</span></div>
+    <div class="stat" id="statStar" title="已掌握单词 / 星星"><i class="ic ic-star"></i><span id="starNum">0</span></div>
     <div class="stat" id="statPearl" title="珍珠"><i class="ic ic-pearl"></i><span id="pearlNum">0</span></div>
+  </div>
+
+  <!-- 街机 / 听力 / 复习 快捷交互栏（与 3D 祭坛方块实时同步） -->
+  <div id="arcadeHud" class="arcade-hud hidden">
+    <div class="arc-top">
+      <span id="arcBadge" class="arc-badge">⚡ 极速风暴</span>
+      <div id="arcTimerWrap" class="arc-timer-wrap">
+        <div id="arcTimerBar" class="arc-timer-bar"></div>
+      </div>
+      <span id="arcMeta" class="arc-meta">60.0s</span>
+      <button id="arcReplay" class="arc-mini hidden" title="常速朗读 (R)">🔊 朗读 <kbd>R</kbd></button>
+      <button id="arcSlow" class="arc-mini hidden" title="慢速朗读 (G)">🐢 慢速 <kbd>G</kbd></button>
+      <button id="arcExit" class="arc-mini ghost" title="结束当前挑战">返回</button>
+    </div>
+    <div id="arcPrompt" class="arc-prompt"></div>
+    <div id="arcOpts" class="arc-opts"></div>
+  </div>
+
+  <!-- 拼写铸造 HUD（与 3D 舞台黄金字母方块实时同步） -->
+  <div id="spellHud" class="spell-hud hidden">
+    <div class="sp-head">
+      <span id="spProgress" class="arc-badge">⌨️ 拼写铸造 · 1 / 10</span>
+      <div class="sp-actions">
+        <button id="spSpeak" class="arc-mini" title="重播发音 (Tab)">🔊</button>
+        <button id="spHint" class="arc-mini" title="提示下一个字母">💡 提示</button>
+        <button id="spSkip" class="arc-mini ghost" title="跳过">跳过</button>
+        <button id="spExit" class="arc-mini ghost" title="返回">返回</button>
+      </div>
+    </div>
+    <div class="sp-cue">
+      <div id="spMean" class="sp-mean"></div>
+      <div id="spIpa" class="sp-ipa"></div>
+      <div id="spCloze" class="sp-cloze"></div>
+    </div>
+    <div id="spSlots" class="sp-slots"></div>
+    <div id="spBank" class="sp-bank"></div>
+    <div id="spFeedback" class="sp-feedback hidden"></div>
   </div>
 
   <div id="progress"></div>
@@ -38,11 +78,10 @@
   <div id="toast"></div>
   <div id="banner"></div>
 
-  <div id="mobileAnswers" class="hidden"></div>
-
   <div id="hudBtns">
+    <button id="btnModeSwitch" class="hbtn" title="切换玩法与词库 (V)">🎮<span>切换</span><kbd>V</kbd></button>
     <button id="btnHint" class="hbtn" title="提示 (H)">💡<span>提示</span><kbd>H</kbd></button>
-    <button id="btnBook" class="hbtn" title="词根图鉴 (Tab)">📖<span>图鉴</span><kbd>Tab</kbd></button>
+    <button id="btnBook" class="hbtn" title="词库图鉴 (B)">📖<span>图鉴</span><kbd>B</kbd></button>
     <button id="btnPause" class="hbtn" title="暂停 (Esc)">⏸</button>
   </div>
 </div>
@@ -83,76 +122,95 @@
   </div>
 </div>
 
-<!-- ======================= 标题 ======================= -->
+<!-- ======================= 标题主界面 ======================= -->
 <div id="title" class="screen">
   <div class="title-wrap">
     <div class="logo">
-      <span class="logo-word"><b class="c-root">port</b></span>
-      <span class="logo-cn">词根海港</span>
+      <span class="logo-word"><b class="c-root" id="titleLogoWord">Word</b><b class="c-pre">Port</b></span>
+      <span class="logo-cn">单词海港</span>
     </div>
-    <div class="logo-sub"><b>搬运 · 港口</b><i></i>剧情闯关 + 自由练习 · 初高中 / 四六级 / 考研</div>
+
+    <!-- 词库选择 -->
+    <div class="selector-card">
+      <div class="sel-header">
+        <span class="sel-label">词库</span>
+        <div class="chap-ctrl" id="titleChapCtrl">
+          <button id="btnPrevChap" class="chap-btn" title="上一组">◀</button>
+          <span id="titleChapText" class="chap-text">第 1 组</span>
+          <button id="btnNextChap" class="chap-btn" title="下一组">▶</button>
+          <button id="btnOrderToggle" class="chap-btn order" title="切换顺序/随机">顺序</button>
+          <button id="btnOpenVocab" class="chap-btn cloud" title="云端全量词库与本地导入">云端 / 导入 ↗</button>
+        </div>
+      </div>
+      <div id="titleBookPills" class="book-pills"></div>
+    </div>
+
+    <!-- 玩法选择 -->
+    <div class="selector-card">
+      <div class="sel-header">
+        <span class="sel-label">玩法</span>
+      </div>
+      <div id="titleModeGrid" class="mode-grid"></div>
+    </div>
+
     <div class="title-btns">
-      <button id="btnPractice" class="btn primary">自由练习 · 选词库 / 选玩法</button>
-      <button id="btnContinue" class="btn hidden">继续词根剧情</button>
-      <button id="btnStart" class="btn">词根剧情 · 8 关</button>
+      <div class="launch-row">
+        <button id="btnContinue" class="btn primary hidden">继续</button>
+        <button id="btnStart" class="btn primary">开始</button>
+      </div>
       <div class="row">
-        <button id="btnReview" class="btn">潮汐复习</button>
-        <button id="btnBook2" class="btn">词根图鉴</button>
+        <button id="btnVocab2" class="btn">词库中心</button>
+        <button id="btnBook2" class="btn">图鉴</button>
         <button id="btnAch" class="btn">成就</button>
         <button id="btnSet" class="btn">设置</button>
       </div>
     </div>
-    <div class="title-help">
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
-      <span><kbd>鼠标</kbd> 视角</span>
-      <span><kbd>左键</kbd> 击打方块</span>
-      <span><kbd>空格</kbd> 跳跃</span>
-      <span><kbd>Shift</kbd> 冲刺</span>
-      <span><kbd>H</kbd> 提示</span>
-      <span><kbd>Tab</kbd> 图鉴</span>
-      <span><kbd>Esc</kbd> 暂停</span>
-    </div>
     <div id="titleSave" class="title-save"></div>
   </div>
-  <div class="title-foot">5 套词库 · 19,058 词 · 5 种练习航次 + 8 关词根剧情</div>
 </div>
 
-<!-- ======================= 自由练习设置 ======================= -->
-<div id="practiceSetup" class="screen hidden">
-  <div class="panel xwide practice-panel">
-    <div class="panel-title">🧭 自由练习 <span class="setup-badge">5 套开源词库 · 5 种航次</span></div>
-    <div class="setup-scroll">
-      <div class="setup-label"><span>1</span>选择词库</div>
-      <div id="bookGrid" class="book-grid"></div>
-      <div class="setup-label"><span>2</span>选择玩法</div>
-      <div id="modeGrid" class="mode-grid">
-        <button data-mode="mix"><b>🎲 混合航次</b><span>四种题型随机出现</span></button>
-        <button data-mode="mean"><b>📖 看词选义</b><span>读英文，选中文释义</span></button>
-        <button data-mode="word"><b>🧠 看义选词</b><span>读释义，选英文单词</span></button>
-        <button data-mode="audio"><b>🔊 听音辨词</b><span>听朗读，选听到的词</span></button>
-        <button data-mode="spell"><b>🧱 字母拼写</b><span>按顺序击打字母方块</span></button>
+<!-- ======================= 开源词库中心 ======================= -->
+<div id="vocabModal" class="screen hidden">
+  <div class="panel xwide">
+    <div class="panel-head-row">
+      <div class="panel-title">📚 词库中心</div>
+      <div class="import-bar">
+        <label class="btn small ghost file-lbl" title="支持 JSON / JSONL / TXT / TSV">
+          📂 导入本地词库
+          <input type="file" id="vocabFileInput" accept=".json,.jsonl,.txt,.tsv,.csv" class="hidden">
+        </label>
       </div>
-      <div class="setup-bottom">
-        <div><div class="setup-label"><span>3</span>本次题量</div><div id="countSeg" class="seg"><button data-count="5">5 题</button><button data-count="10">10 题</button><button data-count="20">20 题</button></div></div>
-        <div id="setupSummary" class="setup-summary"></div>
-      </div>
-      <div class="source-note">词库来源：GitHub · KyleBing/english-vocabulary（BSD-3-Clause）· 已内联，离线可用</div>
     </div>
-    <div class="panel-foot"><button id="practiceBack" class="btn ghost">返回</button><button id="practiceGo" class="btn primary">开始练习</button></div>
+    <div id="vocabStatus" class="vocab-status hidden"></div>
+    <div id="vocabBookList" class="vocab-grid"></div>
+    <div class="panel-foot">
+      <button id="vocabStartNow" class="btn primary">开始</button>
+      <button id="vocabBack" class="btn">返回</button>
+    </div>
   </div>
 </div>
 
 <!-- ======================= 暂停 ======================= -->
 <div id="pause" class="screen hidden">
-  <div class="panel">
+  <div class="panel wide">
     <div class="panel-title">⏸ 暂停</div>
+    <div id="pauseInfo" class="pause-info"></div>
+    <div class="pause-modes" id="pauseModeBar"></div>
     <div class="menu">
       <button id="pResume" class="btn primary">继续</button>
-      <button id="pLevels" class="btn">关卡选择</button>
-      <button id="pBook" class="btn">词根图鉴</button>
-      <button id="pAch" class="btn">成就</button>
-      <button id="pSet" class="btn">设置</button>
-      <button id="pTitle" class="btn">回到标题</button>
+      <div class="pause-2col">
+        <button id="pVocab" class="btn">📚 词库 / 章节</button>
+        <button id="pNextChap" class="btn">⏭ 下一组</button>
+      </div>
+      <div class="pause-2col">
+        <button id="pLevels" class="btn">⚓ 关卡</button>
+        <button id="pBook" class="btn">📖 图鉴</button>
+      </div>
+      <div class="pause-2col">
+        <button id="pAch" class="btn">🏆 成就</button>
+        <button id="pSet" class="btn">⚙ 设置</button>
+      </div>
+      <button id="pTitle" class="btn ghost">回到标题</button>
     </div>
     <div id="levelGrid" class="level-grid hidden"></div>
   </div>
@@ -170,11 +228,15 @@
 <!-- ======================= 图鉴 ======================= -->
 <div id="book" class="screen hidden">
   <div class="panel xwide">
-    <div class="panel-title">📖 词根图鉴</div>
+    <div class="panel-head-row">
+      <div class="panel-title">📖 图鉴</div>
+      <div id="bookFilterBar" class="book-filter-bar"></div>
+    </div>
     <div class="tabs" id="bookTabs">
-      <button class="tab on" data-tab="words">单词</button>
-      <button class="tab" data-tab="affix">词缀</button>
-      <button class="tab" data-tab="root">词根</button>
+      <button class="tab on" data-tab="words">当前词库</button>
+      <button class="tab" data-tab="mistakes">错题本</button>
+      <button class="tab" data-tab="affix">高频词缀</button>
+      <button class="tab" data-tab="root">词库来源</button>
     </div>
     <div id="bookBody" class="book-body"></div>
     <div class="panel-foot"><button id="bookBack" class="btn primary">返回</button></div>

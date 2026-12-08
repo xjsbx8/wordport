@@ -1,33 +1,53 @@
 /* =====================================================================
- * 10-data.js  ·  词库、词缀、关卡、成就、台词
+ * 10-data.js  ·  词缀字典、port 经典词库、关卡坐标基准、成就、外观
  * ===================================================================== */
 const COL = { pre: '#35d6f0', root: '#ffc928', suf: '#ff7eb6', word: '#ffffff', ok: '#4be37a', bad: '#ff5a5f', cyan: '#7fe6ff', gold: '#ffc928' };
-const KIND_CN = { pre: '前缀', suf: '后缀', root: '词根', word: '单词' };
+const KIND_CN = { pre: '前缀', suf: '后缀', root: '词根', word: '单词', mean: '释义' };
 
-/* ---------- 词缀表 ---------- */
+/* ---------- 扩展高频词缀表（覆盖初高中、四六级、考研核心词缀） ---------- */
 const AFFIX = {
-  im:    { t: 'im',    kind: 'pre',  cn: '向内',         note: 'in- 在 b / m / p 前的变形', eg: ['import 进口', 'immigrate 移入', 'impress 印入→印象'] },
-  ex:    { t: 'ex',    kind: 'pre',  cn: '向外',         note: '拉丁语 ex（出、向外）',     eg: ['exit 出口', 'export 出口', 'express 表达'] },
-  trans: { t: 'trans', kind: 'pre',  cn: '跨越',         note: '拉丁语 trans（横过、越过）', eg: ['transfer 转移', 'translate 翻译', 'transform 转变'] },
-  able:  { t: 'able',  kind: 'suf',  cn: '能…的',        note: '-able（可…的、能…的）',      eg: ['readable 可读的', 'washable 可洗的', 'portable 便携的'] },
-  less:  { t: 'less',  kind: 'suf',  cn: '无…的',        note: '-less（没有…的）',           eg: ['useless 无用的', 'careless 粗心的', 'endless 无尽的'] },
-  ment:  { t: 'ment',  kind: 'suf',  cn: '…的行为/结果', note: '-ment（名词后缀）',          eg: ['movement 运动', 'payment 付款', 'judgement 判断'] },
+  im:    { t: 'im',    kind: 'pre',  cn: '向内；不',     note: 'in- 在 b / m / p 前的变形', eg: ['import 进口', 'immigrate 移入', 'impress 印象'] },
+  in:    { t: 'in',    kind: 'pre',  cn: '向内；不',     note: '拉丁语 in-（进入 / 否定）',  eg: ['include 包含', 'inspire 激发', 'invisible 隐形的'] },
+  ex:    { t: 'ex',    kind: 'pre',  cn: '向外；出',     note: '拉丁语 ex（出、向外）',     eg: ['exit 出口', 'export 出口', 'express 表达'] },
+  trans: { t: 'trans', kind: 'pre',  cn: '跨越；转换',   note: '拉丁语 trans（横过、越过）', eg: ['transfer 转移', 'translate 翻译', 'transform 转变'] },
+  pre:   { t: 'pre',   kind: 'pre',  cn: '在…之前',      note: '拉丁语 prae（预先、在前）',  eg: ['preserve 保存', 'predict 预测', 'prepare 准备'] },
+  pro:   { t: 'pro',   kind: 'pre',  cn: '向前；赞成',   note: '拉丁语 pro（向前、推进）',   eg: ['promote 促进', 'progress 进步', 'propose 提议'] },
+  con:   { t: 'con',   kind: 'pre',  cn: '共同；加强',   note: 'com- 在辅音前的同化形式',    eg: ['connect 连接', 'confirm 确认', 'conserve 保护'] },
+  com:   { t: 'com',   kind: 'pre',  cn: '共同；一起',   note: '拉丁语 cum（共同、完全）',   eg: ['combine 结合', 'compare 比较', 'compete 竞争'] },
+  sub:   { t: 'sub',   kind: 'pre',  cn: '在下面；次',   note: '拉丁语 sub（在下面）',       eg: ['subway 地铁', 'submit 提交', 'suburb 郊区'] },
   sup:   { t: 'sup',   kind: 'pre',  cn: '在下面',       note: 'sub- 在 p 前同化为 sup-',    eg: ['support 支撑', 'supply 供应', 'suppress 压制'] },
-  sub:   { t: 'sub',   kind: 'pre',  cn: '在下面',       note: '拉丁语 sub（在下面）',       eg: ['subway 地铁', 'submarine 潜艇', 'suburb 郊区'] },
-  stop:  { t: 'stop',  kind: 'word', cn: '停止',         note: '独立单词 stop（停止）',      eg: ['stop 停止', 'stoplight 红绿灯', 'non-stop 直达'] },
-  miss:  { t: 'miss',  kind: 'word', cn: '错过',         note: '独立单词 miss（错过）',      eg: ['miss 错过', 'missing 失踪的', 'missile 导弹'] },
-  re:    { t: 're',    kind: 'pre',  cn: '往回；再次',   note: '拉丁语 re（回、再）',        eg: ['return 返回', 'review 复习', 'recycle 回收'] },
-  de:    { t: 'de',    kind: 'pre',  cn: '向下；离开',   note: '拉丁语 de（向下、离开）',    eg: ['deport 驱逐出境', 'descend 下降', 'delay 推迟'] },
-  pass:  { t: 'pass',  kind: 'word', cn: '通过',         note: '独立单词 pass（经过、通过）', eg: ['pass 通过', 'passenger 乘客', 'passage 通道'] },
-  op:    { t: 'op',    kind: 'pre',  cn: '朝向；相对',   note: 'ob- 在 p 前同化为 op-',      eg: ['opportunity 机会', 'oppose 反对', 'offer 提供'] },
-  dis:   { t: 'dis',   kind: 'pre',  cn: '分开；否定',   note: '拉丁语 dis（分开）',         eg: ['dislike 不喜欢', 'display 展示', 'disport 嬉戏'] },
+  re:    { t: 're',    kind: 'pre',  cn: '往回；再次',   note: '拉丁语 re（回、再、反）',    eg: ['return 返回', 'revolt 反抗', 'review 复习'] },
+  de:    { t: 'de',    kind: 'pre',  cn: '向下；离开',   note: '拉丁语 de（向下、去除）',    eg: ['deport 驱逐', 'descend 下降', 'decline 下降'] },
+  dis:   { t: 'dis',   kind: 'pre',  cn: '分开；否定',   note: '拉丁语 dis（分开、相反）',   eg: ['dislike 不喜欢', 'display 展示', 'dismiss 解散'] },
+  un:    { t: 'un',    kind: 'pre',  cn: '不；解除',     note: '英语高频否定/逆转前缀',      eg: ['unusual 不寻常', 'unlock 解锁', 'unfair 不公'] },
+  ad:    { t: 'ad',    kind: 'pre',  cn: '朝向；加强',   note: '拉丁语 ad（去、朝向）',      eg: ['adapt 适应', 'adjust 调整', 'admire 钦佩'] },
+  ac:    { t: 'ac',    kind: 'pre',  cn: '朝向；加强',   note: 'ad- 在 c / q 前的同化',      eg: ['access 通道', 'accept 接受', 'acquire 获得'] },
+  op:    { t: 'op',    kind: 'pre',  cn: '朝向；相对',   note: 'ob- 在 p 前同化为 op-',      eg: ['opportunity 机会', 'oppose 反对', 'oppress 压迫'] },
+  inter: { t: 'inter', kind: 'pre',  cn: '在…之间',      note: '拉丁语 inter（相互、之间）', eg: ['interact 互动', 'interval 间隔', 'internet 互联网'] },
+  per:   { t: 'per',   kind: 'pre',  cn: '贯穿；完全',   note: '拉丁语 per（穿过、彻底）',   eg: ['persist 坚持', 'permit 允许', 'perfect 完美'] },
+  over:  { t: 'over',  kind: 'pre',  cn: '超过；在上方', note: '表示越过或过度',             eg: ['overcome 克服', 'overlook 俯瞰', 'overflow 溢出'] },
+  able:  { t: 'able',  kind: 'suf',  cn: '能…的',        note: '-able（可…的、能…的）',      eg: ['readable 可读的', 'portable 便携的', 'reliable 可靠的'] },
+  ible:  { t: 'ible',  kind: 'suf',  cn: '可…的',        note: '-ible（形容词后缀）',        eg: ['visible 可见的', 'flexible 灵活的', 'possible 可能的'] },
+  less:  { t: 'less',  kind: 'suf',  cn: '无…的',        note: '-less（没有…的）',           eg: ['useless 无用的', 'careless 粗心的', 'endless 无尽的'] },
+  ful:   { t: 'ful',   kind: 'suf',  cn: '充满…的',      note: '-ful（富有…性质的）',        eg: ['careful 仔细的', 'grateful 感激的', 'powerful 强大的'] },
+  ment:  { t: 'ment',  kind: 'suf',  cn: '行为；结果',   note: '-ment（抽象名词后缀）',      eg: ['movement 运动', 'payment 付款', 'equipment 设备'] },
+  tion:  { t: 'tion',  kind: 'suf',  cn: '动作；状态',   note: '-tion / -ation（名词后缀）', eg: ['action 行动', 'creation 创造', 'education 教育'] },
+  sion:  { t: 'sion',  kind: 'suf',  cn: '动作；结果',   note: '-sion（名词后缀）',          eg: ['decision 决定', 'vision 视野', 'tension 紧张'] },
+  ity:   { t: 'ity',   kind: 'suf',  cn: '性质；状态',   note: '-ity（抽象名词后缀）',       eg: ['ability 能力', 'quality 质量', 'priority 优先'] },
   unity: { t: 'unity', kind: 'suf',  cn: '状态；统一',   note: '-unity（来自 unitas，状态）', eg: ['unity 团结', 'community 社区', 'opportunity 机会'] },
-  ity:   { t: 'ity',   kind: 'suf',  cn: '性质；状态',   note: '-ity（抽象名词后缀）',       eg: ['ability 能力', 'quality 质量', 'purity 纯净'] },
-  ion:   { t: 'ion',   kind: 'suf',  cn: '动作；结果',   note: '-ion（名词后缀）',           eg: ['action 行动', 'vision 视野', 'decision 决定'] }
+  ency:  { t: 'ency',  kind: 'suf',  cn: '性质；状态',   note: '-ency / -ance / -ence',     eg: ['currency 货币', 'urgency 紧急', 'tendency 趋势'] },
+  ive:   { t: 'ive',   kind: 'suf',  cn: '有…倾向的',    note: '-ive（形容词后缀）',         eg: ['active 积极的', 'creative 创造的', 'massive 巨大的'] },
+  ous:   { t: 'ous',   kind: 'suf',  cn: '具有…的',      note: '-ous（形容词后缀）',         eg: ['famous 著名的', 'curious 好奇的', 'various 各种的'] },
+  al:    { t: 'al',    kind: 'suf',  cn: '…的；行为',    note: '-al（形容词/名词后缀）',     eg: ['natural 自然的', 'global 全球的', 'arrival 到达'] },
+  er:    { t: 'er',    kind: 'suf',  cn: '…的人或物',    note: '-er / -or（施事名词后缀）',  eg: ['worker 工人', 'porter 搬运工', 'speaker 演讲者'] },
+  ion:   { t: 'ion',   kind: 'suf',  cn: '动作；结果',   note: '-ion（名词后缀）',           eg: ['action 行动', 'vision 视野', 'region 地区'] },
+  pass:  { t: 'pass',  kind: 'word', cn: '通过',         note: '独立单词 pass（经过、通过）', eg: ['pass 通过', 'passenger 乘客', 'passage 通道'] },
+  stop:  { t: 'stop',  kind: 'word', cn: '停止',         note: '独立单词 stop（停止）',      eg: ['stop 停止', 'stoplight 红绿灯', 'non-stop 直达'] },
+  miss:  { t: 'miss',  kind: 'word', cn: '错过',         note: '独立单词 miss（错过）',      eg: ['miss 错过', 'missing 失踪的', 'missile 导弹'] }
 };
 
-/* ---------- 8 个核心单词 ---------- */
-const WORDS = {
+/* ---------- 经典 port 家族 8 个核心单词 ---------- */
+const PORT_WORDS = {
   import: {
     id: 'import', word: 'import', parts: [['im', 'pre'], ['port', 'root']], ipa: '/ˈɪmpɔːrt/', pos: 'n. / v.', cn: '进口；输入', gloss: '进口·输入',
     brk: 'im（向内）+ port（搬运）→ 把货物搬进来',
@@ -77,7 +97,7 @@ const WORDS = {
     family: ['opportune 恰好的', 'opportunist 机会主义者', 'oppose 反对', 'unity 团结'], tags: ['高中', 'CET-4', 'CET-6', '考研']
   }
 };
-const WORD_IDS = ['import', 'export', 'transport', 'portable', 'support', 'report', 'passport', 'opportunity'];
+const PORT_WORD_IDS = ['import', 'export', 'transport', 'portable', 'support', 'report', 'passport', 'opportunity'];
 
 /* ---------- port 家族（拓展） ---------- */
 const PORT_FAMILY = [
@@ -95,8 +115,19 @@ const PORT_FAMILY = [
   ['exportable', '可出口的', 'export + -able']
 ];
 
-/* ---------- 8 关 ---------- */
-const LEVELS = [
+/* ---------- 8 座港口关卡基准（物理坐标与机关固定，谜题可随所选开源词库动态切换） ---------- */
+const STAGE_ANCHORS = [
+  { n: 1, stageName: '水闸驳船', mech: 'lock',    icon: '⚓', pos: [0, 0, -50],  cp: [0, 0, -40],  cpEnd: [0, 0, -80],  actText: '水闸开启，驳船进港搭起通道！' },
+  { n: 2, stageName: '外港吊桥', mech: 'bridge',  icon: '📤', pos: [0, 0, -92],  cp: [0, 0, -82],  cpEnd: [0, 0, -120], actText: '重型吊桥放下，通往灯塔海峡！' },
+  { n: 3, stageName: '海峡虹桥', mech: 'rainbow', icon: '🌈', pos: [0, 0, -130], cp: [0, 0, -122], cpEnd: [0, 0, -176], actText: '七彩虹桥跨越海峡铺展到对岸！' },
+  { n: 4, stageName: '矿洞巨箱', mech: 'crate',   icon: '📦', pos: [0, 0, -186], cp: [0, 0, -178], cpEnd: [0, 6, -232], actText: '拦路巨箱缩小收起，限高矿洞畅通！' },
+  { n: 5, stageName: '高崖索桥', mech: 'pillars', icon: '🏛️', pos: [0, 6, -242], cp: [0, 6, -234], cpEnd: [0, 6, -286], actText: '四座石墩拔海而起，稳稳托住悬索桥！' },
+  { n: 6, stageName: '云端喷泉', mech: 'geyser',  icon: '💧', pos: [0, 6, -298], cp: [0, 6, -288], cpEnd: [0, 30, -318], actText: '间歇泉冲天而起！站进泉眼升上云端岛。' },
+  { n: 7, stageName: '云端海关', mech: 'customs', icon: '🛂', pos: [0, 30, -330], cp: [0, 30, -320], cpEnd: [0, 30, -350], actText: '海关激光屏障解除，前方直达传送门！' },
+  { n: 8, stageName: '星界之门', mech: 'portal',  icon: '🌀', pos: [0, 30, -360], cp: [0, 30, -352], cpEnd: [0, 44, -455], actText: '星界传送门已点亮！走进传送门前往总览岛。' }
+];
+
+const PORT_LEVELS = [
   {
     n: 1, word: 'import', name: '进港搬运', mech: 'lock', pos: [0, 0, -50], cp: [0, 0, -40], cpEnd: [0, 0, -80],
     clue: { icon: '⚓', title: '把货船货物“运进”城内仓库', sub: '请选择表示“向内”的正确前缀方块' },
@@ -166,12 +197,17 @@ const LEVELS = [
   }
 ];
 
+/* 动态活动字典与当前 8 关数组（由 Vocab 引擎根据用户所选词库与章节实时注入） */
+const WORDS = Object.assign({}, PORT_WORDS);
+const WORD_IDS = PORT_WORD_IDS.slice();
+const LEVELS = PORT_LEVELS.map(l => Object.assign({}, l));
+
 const LINES = {
-  intro: ['欢迎来到词根海港。这里没有枯燥的单词表——', '每一道闸门，都是一个由词根拼成的单词。', '今天的主角是 port：搬运 · 港口。', '先用 W A S D 走动，移动鼠标环顾四周。'],
-  tutorial: { enter: ['前方是海关闸门。先同步一下系统规则。'], done: ['规则同步完成！记住：port = 搬运 · 港口。', '闸门开了。走到前方的祭坛，击打你认为正确的方块。'] },
-  finale: ['八词通关！回头看看，port 家族的八个单词。', '每个前缀都是方向，每个后缀都是能力。', '背单词，也可以像逛港口一样轻松。'],
-  fall: ['扑通！无人机把你捞了回来。'],
-  welcome: ['欢迎回来，水手。', '按 Tab 打开词根图鉴，按 H 获取提示。']
+  intro: ['欢迎来到单词海港。', '用 W A S D 移动，击打方块或按 1-4 解锁机关，按 V 切换玩法与词库。'],
+  tutorial: { enter: ['前方是海关闸门。先点击两个全息按钮同步系统规则。'], done: ['规则同步完成！前往第 1 关祭坛，击打正确方块或按数字键 1-4 解锁机关。'] },
+  finale: ['本组八词全部通关！环顾四周，回顾本组攻克的核心词汇。', '你随时可以开启下一组章节，或切换到极速风暴、拼写铸造与声呐听辨模式！'],
+  fall: ['扑通！救援无人机把你捞回了岸上。'],
+  welcome: ['欢迎回来，水手。', '按 V 可随时切换五大玩法或更换开源词库，按 H 获取提示。']
 };
 
 /* ---------- 成就 ---------- */
@@ -179,15 +215,19 @@ const ACH = [
   { id: 'first', icon: '✊', name: '初次击打', desc: '第一次击打方块' },
   { id: 'l1', icon: '⚓', name: '启航', desc: '通过第 1 关' },
   { id: 'flawless', icon: '🎯', name: '一击即中', desc: '某一关一次击打成功且未用提示' },
-  { id: 'combo5', icon: '🌬️', name: '顺风 5 连', desc: '连续 5 关一击即中' },
-  { id: 'combo8', icon: '🌪️', name: '顺风 8 连', desc: '连续 8 关一击即中' },
-  { id: 'nohint', icon: '🧠', name: '独立思考', desc: '通关 8 关且从未使用提示' },
+  { id: 'combo5', icon: '🌬️', name: '顺风 5 连', desc: '连续 5 题/关一击即中' },
+  { id: 'combo8', icon: '🌪️', name: '顺风 8 连', desc: '连续 8 题/关一击即中' },
+  { id: 'nohint', icon: '🧠', name: '独立思考', desc: '单组 8 关全部通关且从未使用提示' },
   { id: 'speed', icon: '⚡', name: '闪电水手', desc: '进入祭坛后 20 秒内解谜成功' },
   { id: 'pearl8', icon: '🦪', name: '拾贝者', desc: '收集 8 颗珍珠' },
   { id: 'pearlAll', icon: '👑', name: '满载而归', desc: '收集全部珍珠' },
   { id: 'review', icon: '🌊', name: '温故知新', desc: '完成一次潮汐复习' },
   { id: 'reviewPerfect', icon: '💯', name: '潮汐满星', desc: '一次潮汐复习全部答对' },
-  { id: 'graduate', icon: '🎓', name: '八词通关', desc: '穿过传送门，抵达总览岛' }
+  { id: 'graduate', icon: '🎓', name: '章节通关', desc: '穿过传送门，抵达浮空总览岛' },
+  { id: 'stormHero', icon: '🔥', name: '风暴猎手', desc: '在「极速风暴」模式单局得分突破 1200 分' },
+  { id: 'forger', icon: '⌨️', name: '黄金铸词匠', desc: '完成一轮「拼写铸造」听音默写' },
+  { id: 'sonarEar', icon: '🎧', name: '声呐之耳', desc: '完成一轮「声呐听辨」听力挑战' },
+  { id: 'polyglot', icon: '📚', name: '博览词海', desc: '体验至少 2 本不同的 GitHub 开源词库' }
 ];
 
 /* ---------- 手部外观（珍珠解锁） ---------- */

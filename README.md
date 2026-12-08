@@ -107,7 +107,7 @@ python3 build.py
 
 ## 许可
 
-本项目原创代码与素材采用 **PolyForm Noncommercial License 1.0.0**（见 [LICENSE](LICENSE)）：
+本项目原创代码与素材采用 **PolyForm Noncommercial License 1.0.0**（见 [LICENSE](LICENSE)，署名与 Required Notice 见 [NOTICE](NOTICE)）：
 
 - ✅ 允许：个人学习、研究、实验、私人娱乐、爱好项目，以及慈善机构、教育机构、公共研究机构、政府机构等非商业场景的使用、修改与分发
 - ❌ 禁止：任何商业用途，包括但不限于售卖、付费产品或服务、企业内部商业部署、以本项目为基础的商业发行

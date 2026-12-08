@@ -4,6 +4,12 @@ Minecraft 风格低多边形第一人称 3D 背单词游戏。
 
 🎮 **在线试玩**：<https://xjsbx8.github.io/wordport/>
 
+![词根海港 · WordPort 标题界面](docs/screenshots/01-title.jpg)
+
+| 自由练习：选词库 / 选玩法 | 游戏内答题 |
+| --- | --- |
+| ![自由练习](docs/screenshots/02-practice.jpg) | ![游戏内答题](docs/screenshots/03-gameplay.jpg) |
+
 ---
 
 ## 直接玩
@@ -82,6 +88,8 @@ Minecraft 风格低多边形第一人称 3D 背单词游戏。
 ```
 .
 ├── wordport.html              # 构建产物：单文件游戏
+├── index.html                 # GitHub Pages 入口（跳转到 wordport.html）
+├── docs/screenshots/          # README 截图
 ├── source/
 │   ├── build.py               # 在 source 目录运行 python3 build.py，生成 wordport.html
 │   ├── src/

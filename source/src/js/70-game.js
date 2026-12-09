@@ -15,7 +15,7 @@ const UI = {
     const e = this.el;
     e.titleFrog.src = FROG_IMG.wave; e.subFrog.src = FROG_IMG.wave; e.toastFrog.src = FROG_IMG.point; e.sumFrog.src = FROG_IMG.laugh; e.cardFrog.src = FROG_IMG.wave;
   },
-  show(id, on) { const e = this.el[id]; if (e) e.classList.toggle('hidden', !on); },
+  show(id, on) { const e = this.el[id]; if (e) e.classList.toggle('hidden', !on); if (id === 'hud') document.body.classList.toggle('in-game', !!on); },
   fade(v, dark) { const f = this.el.fade; if (dark != null) f.style.background = dark ? '#071428' : '#fff'; f.style.opacity = v; },
   open(name) { if (this.screen) this.stack.push(this.screen); this.setScreen(name); },
   back() {

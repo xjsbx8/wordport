@@ -70,6 +70,8 @@ with sync_playwright() as p:
         const w=new __game.THREE.Vector3();b.getWorldPosition(w);const p=__game.Player.pos,dx=w.x-p.x,dz=w.z-p.z,dy=w.y-(p.y+1.6);
         __game.Player.teleport(p.x,p.y,p.z,Math.atan2(-dx,-dz),Math.atan2(dy,Math.hypot(dx,dz)));__game.step(1/30,3);
         return __game.Player.target;};true''')
+    assert not star.is_visible() and page.evaluate("document.body.classList.contains('in-game')")
+    report['githubStar']['hiddenInGame'] = True
     first = page.evaluate('''({next:__game.World.tut.spec.chips.map(c=>!!c.next),objective:document.getElementById('objText').textContent,
       target:(__aimTut(0)||{}).idx,prompt:document.getElementById('prompt').textContent})''')
     assert first['next'] == [True, False] and first['target'] == 0 and '①' in first['objective'] and '还剩 2 个' in first['prompt'], first
@@ -174,10 +176,8 @@ with sync_playwright() as p:
     return_home(page)
     mobile_done = route_state(page)
     assert not mobile_done['hidden'] and '选择词库航线' in mobile_done['text'], mobile_done
-    mobile_star = page.evaluate('''() => {const a=document.getElementById('githubStar').getBoundingClientRect(),h=document.getElementById('hudBtns').getBoundingClientRect(),s=document.getElementById('topRight').getBoundingClientRect();
-      return {visible:!!(a.width&&a.height),right:a.right<=innerWidth,bottom:a.bottom,controlsTop:h.top,left:a.left,statsRight:s.right};}''')
-    assert mobile_star['visible'] and mobile_star['right'] and mobile_star['bottom'] < mobile_star['controlsTop'] and mobile_star['statsRight'] <= mobile_star['left'] + 1, mobile_star
-    report['githubStar']['mobile'] = mobile_star
+    assert not page.locator('#githubStar').is_visible()
+    report['githubStar']['mobileHiddenInGame'] = True
     shot(page, 'guide-mobile-return.png')
     page.locator('#routeAction').tap()
     assert page.evaluate('__game.UI.screen') == 'practiceSetup'

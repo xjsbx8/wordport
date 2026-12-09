@@ -48,7 +48,8 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 #githubStar .github-label,#githubStar .github-cta{display:none}
 #githubStar:hover{border-color:#ffd95a;background:#242b34;transform:translateY(-1px)}
 #githubStar:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-#topRight{position:absolute;right:1.6em;top:4.9em;display:flex;gap:.6em}
+body.in-game #githubStar{display:none}
+#topRight{position:absolute;right:1.6em;top:1.5em;display:flex;gap:.6em}
 .stat{display:flex;align-items:center;gap:.45em;padding:.4em .85em;border-radius:1.6em;background:var(--navy);
   border:2px solid rgba(127,230,255,.55);font-size:1.3em;font-weight:700}
 .stat.pop{animation:pop .45s}
@@ -313,22 +314,18 @@ button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 /* 触屏：操作按钮上移，避免与跳跃 / 击打按钮重叠 */
-body.touch #topRight{top:1.5em;right:7em}
-body.touch #hudBtns{top:8.4em;bottom:auto;right:1.2em}
+body.touch #hudBtns{top:4.6em;bottom:auto;right:1.2em}
 body.touch #progress{bottom:auto;top:5.4em}
 body.touch #subtitle{bottom:12em}
 @media (max-width:560px){
   #githubStar{top:1.5em;right:.7em;width:2.45em;height:2.45em;padding:0;font-size:.95em}
-  #topRight{top:1.5em;right:5.2em;transform:scale(.70);transform-origin:top right}
+  #topRight{top:1.5em;right:.7em;transform:scale(.78);transform-origin:top right}
   #wtGloss{display:none}
-  #wordTitle{top:5.8em}
-  body.touch #hudBtns{top:6.4em}
-  #objective{top:11em;font-size:.95em;max-width:94vw}
-  #routeAction{top:15em;font-size:1em;max-width:92vw}
-  #progress{top:15em}
-  body.route-done #progress{top:20em}
-  .wt-main{font-size:2em!important}
-  .wt-sub{font-size:1em}
+  #objective{top:8.8em;font-size:.95em;max-width:94vw}
+  #routeAction{top:12.6em;font-size:1em;max-width:92vw}
+  #progress{top:12em}
+  body.route-done #progress{top:16.4em}
+  .wt-main{font-size:2.5em!important}
   #subtitle{font-size:1.1em;bottom:13em}
   #prompt{font-size:1.05em}
 }

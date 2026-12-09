@@ -74,6 +74,9 @@ class Altar {
     // 小人
     if (this.kind === 'level') {
       this.npcs = [addNpc(ax - 1.6, ay, az - 2.5, .25, 0x3b82f6, 0x2b3a55), addNpc(ax + 1.6, ay, az - 2.5, -.25, 0xef4444, 0x3a3f4a)];
+      // 向导：未通关时头顶问号等你；通关后摆出这个词的词义姿势
+      this.frog = addFrog(ax - 1.5, ay, az + 2.5, .22, { canDoze: true, scale: .8, role: 'altar', level: level.n - 1 });
+      this.frog.setIdle();
     }
     if (this.kind === 'level') this.setTask();
     if (this.kind === 'review') this.setHolo({ icon: '🌊', head: '潮汐复习', title: [{ t: '温故知新', c: '#7fe6ff' }], sub: '间隔重复 · 答对越多，下次间隔越长', chips: [{ t: '靠近后按 E 开始' }] });
@@ -289,6 +292,9 @@ function buildHub(S) {
   S.box(5.6, 1.3, -1.2, .2, 2.6, .2, { t: 'log' }); S.box(7.6, 1.3, -1.2, .2, 2.6, .2, { t: 'log' });
   addSign(['port = 搬运 · 港口', '前缀(方向) + port + 后缀'], 3.4, 1.3, 6.6, 2.3, -1.08, 0, { bg: '#5a3d22', border: '#ffc928', color: '#fff3c0' });
   addNpc(3.6, 0, 9.5, -2.6, 0x3b82f6, 0x2b3a55); addNpc(-3.8, 0, 2.5, 2.5, 0xf59e0b, 0x3a3f4a, 0x6b4a2b); addNpc(-12, 0, -8, .8, 0x10b981, 0x2b3a55);
+  // 港口向导：出生点右前方
+  World.guideFrog = addFrog(2.6, 0, 1.2, -.5, { role: 'guide', level: -1 }); World.guideFrog.setPose('wave');
+  addSign(['港口向导', '选词库 · 闯八关'], 2.2, .9, 2.6, 3.05, 1.2, -.5, { bg: '#fff8e1', border: '#ffc928', color: '#4a3600' });
 }
 
 /* =====================================================================
@@ -312,13 +318,31 @@ function buildTutorial(S) {
   const spec = QUEST_ACTIVE ? {
     icon: '⚙', head: '词库航线 · 规则同步',
     title: [{ t: '词义', c: COL.pre }, { t: ' + ', c: '#fff' }, { t: '拼写', c: COL.root }, { t: ' + ', c: '#fff' }, { t: '听音', c: COL.suf }],
-    sub: BOOKS[QUEST_BOOK].name + ' · 第 ' + QUEST_VOYAGE + ' 航线 · 8 个任务单词', chips: [{ t: '① 读全息任务击方块' }, { t: '② 机关修复后前进' }]
+    sub: BOOKS[QUEST_BOOK].name + ' · 第 ' + QUEST_VOYAGE + ' 航线 · 8 个任务单词', chips: [{ t: '① 读任务击方块' }, { t: '② 修复后前进' }], foot: '金色描边＋“点我” = 当前要击打的按钮'
   } : {
     icon: '⚙', head: '系统规则同步',
     title: [{ t: '前缀', c: COL.pre }, { t: '(方向) + ', c: '#ffffff' }, { t: 'port', c: COL.root }, { t: '(搬运) + ', c: '#ffffff' }, { t: '后缀', c: COL.suf }],
-    sub: '观察前后词缀方向 · 击打正确方块解锁机关', chips: [{ t: '① 前缀决定方向' }, { t: '② port = 搬运 · 港口' }]
+    sub: '观察前后词缀方向 · 击打正确方块解锁机关', chips: [{ t: '① 前缀定方向' }, { t: '② port = 搬运 · 港口' }], foot: '金色描边＋“点我” = 当前要击打的按钮'
   };
-  tut.setSpec = s => { tut.spec = s; holo.userData.set(s); };
+  // 面板内容变化后，按钮热区跟随新排版移动；多余的热区移到视野外
+  const HOLO_H = Math.round(HOLO_W * 4.6 / 9.0);
+  tut.layout = () => {
+    if (!tut.btns.length) return;
+    const rects = tut.spec && tut.spec.rects || [];
+    tut.btns.forEach((b, i) => {
+      const r = rects[i];
+      if (r) b.position.set((r.x + r.w / 2) / HOLO_W * 9.0 - 4.5, 2.3 - (r.y + r.h / 2) / HOLO_H * 4.6, .02);
+      else b.position.set(0, -999, 0);
+    });
+  };
+  tut.label = i => tut.spec && tut.spec.chips && tut.spec.chips[i] ? tut.spec.chips[i].t.replace(/^[✓\s]+/, '') : '';
+  tut.refreshTargets = () => {
+    if (!tut.spec || !tut.spec.chips) return;
+    const next = tut.done.findIndex(v => !v);
+    tut.spec.chips.forEach((c, i) => { c.next = tut.state === 'sync' && i === next && !c.done; });
+    tut.holo.userData.refresh();
+  };
+  tut.setSpec = s => { tut.spec = s; holo.userData.set(s); tut.layout(); tut.refreshTargets(); };
   tut.setSpec(spec);
   tut.spec0 = JSON.parse(JSON.stringify(spec));
   tut.reset = () => { tut.done = [false, false]; tut.state = 'idle'; gate.position.y = 0; col.on = true; tut.setSpec(JSON.parse(JSON.stringify(tut.spec0))); };

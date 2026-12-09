@@ -11,3 +11,6 @@ source/wordport.html
 
 # 工具链依赖
 node_modules/
+
+# 向导素材下载缓存（extract_reference_frogs.py 会按需重新拉取）
+source/assets/frog/clean/

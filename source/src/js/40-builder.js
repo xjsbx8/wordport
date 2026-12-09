@@ -327,10 +327,12 @@ function drawHolo(g, W, H, s) {
       else if (c.hot) { gr.addColorStop(0, '#49b8ff'); gr.addColorStop(1, '#1f7fe6'); }
       else { gr.addColorStop(0, '#2a74e0'); gr.addColorStop(1, '#174fb0'); }
       g.fillStyle = gr; roundRect(g, x, cy - ch / 2, cw, ch, ch * .32); g.fill();
-      g.lineWidth = c.hot ? 7 : 5; g.strokeStyle = c.hot ? '#ffffff' : 'rgba(255,255,255,.85)'; g.stroke();
+      g.lineWidth = c.next ? 11 : c.hot ? 7 : 5; g.strokeStyle = c.next ? '#ffd95a' : c.hot ? '#ffffff' : 'rgba(255,255,255,.85)';
+      if (c.next) { g.shadowColor = '#ffd95a'; g.shadowBlur = 18; } g.stroke(); g.shadowBlur = 0;
       g.fillStyle = '#fff'; g.textAlign = 'center';
-      const size = fitText(g, c.t, cw * .82, ch * .5, 700);
-      g.fillText(c.t, x + cw / 2, cy + size * .04);
+      const label = c.next ? '点我 · ' + c.t : c.t;
+      const size = fitText(g, label, cw * .84, ch * .5, 700);
+      g.fillText(label, x + cw / 2, cy + size * .04);
     });
   }
   if (s.foot) {

@@ -29,6 +29,7 @@ function frame(dt) {
   for (let i = 0; i < World.altars.length; i++) if (World.altars[i]) World.altars[i].update(dt, World.t);
   World.reviewAltar.update(dt, World.t);
   updateNpcs(dt, World.t);
+  updateFrogs(dt, World.t);
   Particles.update(dt);
   // 天空与太阳跟随
   const py = title ? 0 : Player.pos.y, sd = World.sky.material.uniforms.sunDir.value;
@@ -77,7 +78,7 @@ function boot() {
   Game.state = 'title';
   UI.setScreen('title');
   window.__game = {
-    THREE, World, Game, Player, Input, Store, Review, Practice, BOOKS, BookQuest, QUEST_ACTIVE, QUEST_BOOK, QUEST_VOYAGE, WORDS, WORD_IDS, LEVELS, HUD, UI, Audio, SRS, Tweens, Particles,
+    THREE, World, Game, Player, Input, Store, Review, Practice, BOOKS, BookQuest, QUEST_ACTIVE, QUEST_BOOK, QUEST_VOYAGE, WORDS, WORD_IDS, LEVELS, HUD, UI, Audio, SRS, Tweens, Particles, FROG_IMG, FROG_POSES, FrogStory, frogPoseFor,
     get frames() { return _frames; },
     manual(v) { _manual = !!v; },
     step(dt, n) { for (let i = 0; i < (n || 1); i++) frame(dt || 1 / 30); }

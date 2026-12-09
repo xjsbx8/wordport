@@ -242,7 +242,7 @@ const Player = {
       const hits = this.ray.intersectObjects(it.map(e => e.mesh), false);
       for (let i = 0; i < hits.length; i++) {
         const e = this._map.get(hits[i].object); if (!e) continue;
-        const reach = e.type === 'option' ? 15 : e.type === 'tutbtn' ? 14 : e.type === 'card' ? 12 : 8;
+        const reach = e.type === 'option' ? 15 : e.type === 'tutbtn' ? 14 : e.type === 'card' ? 12 : e.type === 'frog' ? 4.2 : 8;
         if (hits[i].distance <= reach) { tgt = e; break; }
       }
     }

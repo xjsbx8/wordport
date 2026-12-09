@@ -24,6 +24,7 @@ Object.assign(UI, {
     e.btnStart.textContent = QUEST_ACTIVE ? '开始 ' + BOOKS[QUEST_BOOK].name + '剧情' : 'port 词根序章 · 8 关';
     e.btnContinue.textContent = QUEST_ACTIVE ? '继续第 ' + QUEST_VOYAGE + ' 航线' : '继续 port 词根序章';
     e.btnQuest.textContent = QUEST_ACTIVE ? '更换词库 / 新航线' : '词库剧情 · 选词库出航';
+    e.titleFrogSay.textContent = QUEST_ACTIVE ? '这条航线我陪你闯完，通关后可以再开一条新的！' : '嗨！选一套词库，我带你闯八关！';
     const sub = document.querySelector('.logo-sub'), foot = document.querySelector('.title-foot');
     if (QUEST_ACTIVE) {
       sub.innerHTML = '<b>' + esc(BOOKS[QUEST_BOOK].name) + '</b><i></i>第 ' + QUEST_VOYAGE + ' 航线 · 8 个剧情任务 · 8 种机关';
@@ -103,7 +104,7 @@ Object.assign(UI, {
       WORD_IDS.forEach((id, i) => {
         const w = WORDS[id], st = P.solved[id], r = SRS.get(id);
         if (st) {
-          s += '<div class="wcard"><div class="w">' + wordHTML(w.parts) + '<button data-say="' + id + '" title="朗读">🔊</button><span class="pips">' + [0, 1, 2].map(k => '<i class="' + (k < st.stars ? 'on' : '') + '"></i>').join('') + '</span></div>'
+          s += '<div class="wcard"><img class="w-frog" src="' + (FROG_IMG[frogPoseFor(w)] || FROG_IMG.wave) + '" alt=""><div class="w">' + wordHTML(w.parts) + '<button data-say="' + id + '" title="朗读">🔊</button><span class="pips">' + [0, 1, 2].map(k => '<i class="' + (k < st.stars ? 'on' : '') + '"></i>').join('') + '</span></div>'
             + '<div class="m">' + esc(w.pos + ' ' + w.cn) + '　<span style="color:#bfe9ff">' + esc(w.ipa) + '</span></div><div class="b">' + esc(w.brk) + '</div><div class="e">' + esc(w.en) + '<br>' + esc(w.cn2) + '</div><div class="f">派生：' + w.family.map(esc).join(' · ') + '</div>'
             + (r.seen ? '<div class="f">复习 ✓ ' + r.right + ' · ✗ ' + r.wrong + ' · 下次 ' + SRS.nextText(id) + '</div>' : '') + '</div>';
         } else s += '<div class="wcard locked"><div class="w"><span class="c-q">?</span><span class="c-root">port</span></div><div class="m">第 ' + (i + 1) + ' 关解锁 · ' + esc(LEVELS[i].name) + '</div><div class="b">' + esc(LEVELS[i].clue.title) + '</div></div>';
@@ -145,6 +146,7 @@ Object.assign(UI, {
     on('pTitle', () => Game.toTitle());
     on('setBack', () => this.back()); on('bookBack', () => this.back()); on('achBack', () => this.back());
     on('btnHint', () => Game.hint()); on('btnBook', () => this.open('book')); on('btnPause', () => Game.pause());
+    on('routeAction', () => Game.openNextRoute());
     on('cardSpeak', ev => { ev.stopPropagation(); if (Game.cardOpen) Audio.speak(WORDS[Game.cardOpen.id].word); });
     on('card', () => Game.closeCard());
     on('resume', () => Game.toPlay());
@@ -177,17 +179,31 @@ Object.assign(Game, {
     const t = Player.target, key = IS_TOUCH ? '击打' : '<kbd>左键</kbd> 击打';
     let s = null;
     if (t && t.type === 'option') {
-      const o = t.altar.options[t.idx];
-      if (Practice.active && t.altar.kind === 'review') s = key + ' <b style="color:' + o.color + '">' + esc(o.text) + '</b>';
-      else if (t.altar.kind === 'review') s = Review.active ? key + ' <b style="color:' + o.color + '">' + esc(o.text) + '</b>' : null;
-      else if (this.armed && !this.solved) s = o.state === 'idle' ? key + ' <b style="color:' + o.color + '">' + esc(o.text) + '</b> 方块' : (o.state === 'wrong' ? '这个方块已经排除' : '已排除');
-      else if (!this.solved) s = '走近祭坛后再击打';
-    } else if (t && t.type === 'tutbtn') s = World.tut.state === 'sync' && !World.tut.done[t.idx] ? (IS_TOUCH ? '点击' : '<kbd>左键</kbd> 点击') + '按钮' : null;
-    else if (t && t.type === 'card') s = (IS_TOUCH ? '点击' : '<kbd>左键</kbd> ') + '朗读 ' + esc(WORDS[t.id].word) + ' · 再点看卡片';
-    else if (t && t.type === 'home') s = (IS_TOUCH ? '点击' : '<kbd>左键</kbd> ') + '返回港口';
+      const o = t.altar.options[t.idx], label = '<b style="color:' + o.color + '">' + esc(o.text) + '</b>';
+      if (t.altar.kind === 'review') {
+        if (Practice.active || Review.active) s = key + ' 作答 ' + label;
+        else s = (IS_TOUCH ? '点击' : '<kbd>E</kbd> ') + '开始潮汐复习';
+      } else if (this.armed && !this.solved) {
+        if (o.state === 'idle') s = this.L.slots.length > 1 ? key + ' 将 ' + label + ' 放入第 ' + (o.group + 1) + ' / ' + this.L.slots.length + ' 段' : key + ' 选择 ' + label + ' 作为答案';
+        else s = o.state === 'wrong' ? '「' + esc(o.text) + '」已排除 · 请选择其他方块' : '「' + esc(o.text) + '」已填入';
+      } else if (!this.solved) s = '先走进祭坛蓝色光环，再选择「' + esc(o.text) + '」';
+    } else if (t && t.type === 'tutbtn') {
+      const tut = World.tut;
+      if (Game.voyageDone()) s = (IS_TOUCH ? '点击' : '<kbd>左键</kbd> 点击') + (QUEST_ACTIVE ? '「开启下一航线 · 8 个新词」' : '「选择词库航线 · 开启新八关」');
+      else if (tut.state === 'sync' && !tut.done[t.idx]) {
+        const next = tut.done.findIndex(v => !v), left = tut.done.filter(v => !v).length;
+        s = t.idx === next ? key + '「' + esc(tut.label(t.idx)) + '」按钮 · 还剩 ' + left + ' 个' : '请先完成金色描边的「' + esc(tut.label(next)) + '」';
+      }
+    }
+    else if (t && t.type === 'card') s = (IS_TOUCH ? '点击' : '<kbd>左键</kbd> ') + '查看「' + esc(WORDS[t.id].word) + '」单词卡并朗读';
+    else if (t && t.type === 'home') s = (IS_TOUCH ? '点击' : '<kbd>左键</kbd> ') + '返回港口 · 查看下一步指引';
+    else if (t && t.type === 'frog' && !Practice.active) {
+      const action = t.role === 'altar' && this.armed && !this.solved ? '询问本关诀窍' : t.role === 'guide' && this.voyageDone() ? '询问下一航线' : '剧情聊天 / 击掌';
+      s = (IS_TOUCH ? '点击' : '<kbd>E</kbd> ') + '和向导聊聊 · ' + action;
+    }
     else if (this.state === 'play' && !Review.active) {
       const ra = World.reviewAltar;
-      if (Math.hypot(Player.pos.x - ra.pos.x, Player.pos.z - ra.pos.z) < 11) s = '<kbd>E</kbd> 开始潮汐复习';
+      if (Math.hypot(Player.pos.x - ra.pos.x, Player.pos.z - ra.pos.z) < 11) s = (IS_TOUCH ? '点击' : '<kbd>E</kbd> ') + '开始潮汐复习';
     }
     HUD.prompt(s);
   }
@@ -214,6 +230,7 @@ Player.hooks.key = code => {
   }
   switch (code) {
     case 'KeyE': case 'KeyF': case 'Enter': Game.hit(Player.target); break;
+    case 'KeyN': Game.openNextRoute(); break;
     case 'KeyH': Game.hint(); break;
     case 'Tab': case 'KeyB': UI.open('book'); break;
     case 'KeyM': {

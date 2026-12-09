@@ -83,7 +83,7 @@ const Store = (() => {
       settings: { sens: 1, invertY: false, fov: 72, master: .8, bgm: .45, sfx: .85, voice: true, sub: true, motion: true, cb: false, quality: 'high', skin: 'white' },
       progress: { tutorial: false, level: 0, solved: {}, pearls: {}, visited: {}, finale: false, playTime: 0, reviewDone: 0 },
       srs: {},
-      stats: { hits: 0, wrongs: 0, hints: 0, reviews: 0, reviewRight: 0 },
+      stats: { hits: 0, wrongs: 0, hints: 0, reviews: 0, reviewRight: 0, guideChats: 0 },
       practice: { book: /^(junior|senior|cet4|cet6|kaoyan)$/.test(STORE_BOOK) ? STORE_BOOK : 'junior', mode: 'mix', count: 10, sessions: 0, answered: 0, correct: 0 },
       ach: {},
       combo: 0,

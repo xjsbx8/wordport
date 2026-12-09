@@ -10,6 +10,10 @@
 </head>
 <body>
 <canvas id="gl"></canvas>
+<a id="githubStar" href="https://github.com/xjsbx8/wordport" target="_blank" rel="noopener noreferrer" title="喜欢 WordPort？去 GitHub 点个 Star" aria-label="在 GitHub 上为 WordPort 点 Star（新标签页打开）">
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+  <span class="github-label">GitHub</span><span class="github-cta">★ Star</span>
+</a>
 
 <!-- ======================= HUD ======================= -->
 <div id="hud" class="hidden">
@@ -24,6 +28,7 @@
   </div>
 
   <div id="objective"><span id="objArrow">➤</span><span id="objText"></span><span id="objDist"></span></div>
+  <button id="routeAction" class="hidden" title="开启下一航线 (N)"></button>
 
   <div id="topRight">
     <div class="stat" id="statCombo" title="顺风连击"><i class="ic ic-wind"></i><span id="comboNum">×0</span></div>
@@ -34,8 +39,8 @@
   <div id="progress"></div>
   <div id="crosshair"><i></i></div>
   <div id="prompt"></div>
-  <div id="subtitle"><span class="chip">系统</span><span id="subText"></span></div>
-  <div id="toast"></div>
+  <div id="subtitle"><img id="subFrog" class="sub-frog" alt=""><span class="chip">向导</span><span id="subText"></span></div>
+  <div id="toast"><img id="toastFrog" class="toast-frog" alt=""><span id="toastText"></span></div>
   <div id="banner"></div>
 
   <div id="mobileAnswers" class="hidden"></div>
@@ -57,26 +62,33 @@
 <!-- ======================= 知识卡 ======================= -->
 <div id="card" class="modal hidden">
   <div class="card-box">
-    <div class="card-top">
+    <div class="card-frog">
+      <div class="frog-blob"></div>
+      <img id="cardFrog" alt="向导">
+      <div id="cardFrogLine" class="frog-line"></div>
+    </div>
+    <div class="card-main">
       <div id="cardStars" class="card-stars"></div>
       <div id="cardWord" class="card-word"></div>
       <div class="card-ipa"><span id="cardIpa"></span><button id="cardSpeak" class="mini" title="朗读">🔊</button></div>
+      <div id="cardMean" class="card-mean"></div>
+      <div id="cardEx" class="card-ex">
+        <div id="cardExLabel" class="card-exlabel">例句</div>
+        <div id="cardEn" class="card-en"></div>
+        <div id="cardCn" class="card-cn"></div>
+      </div>
+      <div id="cardBreak" class="card-break"></div>
+      <div id="cardFamily" class="card-family"></div>
+      <div id="cardTags" class="card-tags"></div>
+      <div class="card-foot"><span id="cardTip">按 <kbd>E</kbd> 或点击继续</span></div>
     </div>
-    <div id="cardMean" class="card-mean"></div>
-    <div id="cardBreak" class="card-break"></div>
-    <div class="card-ex">
-      <div id="cardEn" class="card-en"></div>
-      <div id="cardCn" class="card-cn"></div>
-    </div>
-    <div id="cardFamily" class="card-family"></div>
-    <div id="cardTags" class="card-tags"></div>
-    <div class="card-foot"><span id="cardTip">按 <kbd>E</kbd> 或点击继续</span></div>
   </div>
 </div>
 
 <!-- ======================= 结算 ======================= -->
 <div id="summary" class="modal hidden">
   <div class="sum-box">
+    <img id="sumFrog" class="sum-frog" alt="">
     <div id="sumTitle" class="sum-title"></div>
     <div id="sumBody" class="sum-body"></div>
     <div id="sumBtns" class="sum-btns"></div>
@@ -111,9 +123,14 @@
       <span><kbd>Shift</kbd> 冲刺</span>
       <span><kbd>H</kbd> 提示</span>
       <span><kbd>Tab</kbd> 图鉴</span>
+      <span><kbd>N</kbd> 下一航线（通关后）</span>
       <span><kbd>Esc</kbd> 暂停</span>
     </div>
     <div id="titleSave" class="title-save"></div>
+  </div>
+  <div class="title-frog">
+    <div id="titleFrogSay" class="frog-bubble">嗨！我是向导。选一套词库，我带你闯八关！</div>
+    <img id="titleFrog" alt="向导">
   </div>
   <div class="title-foot">5 套词库 · 19,058 词 · 5 种练习航次 + 8 关词根剧情</div>
 </div>
